@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from kanban_app.models import Board, Task, Comment
+
+from kanban_app.models import Board, Comment, Task
 
 
 class BoardSerializer(serializers.ModelSerializer):
@@ -19,4 +20,4 @@ class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
         fields = ["id", "content", "task", "author"]
-        read_only_fields = ["author"]
+        read_only_fields = ["author", "task"]

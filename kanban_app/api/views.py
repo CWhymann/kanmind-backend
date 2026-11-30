@@ -1,9 +1,11 @@
-from rest_framework import viewsets, permissions
+from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from kanban_app.models import Board, Task, Comment
-from .serializers import BoardSerializer, TaskSerializer, CommentSerializer
-from .permissions import IsBoardOwner, IsTaskOwner, IsCommentOwner
+
+from kanban_app.models import Board, Comment, Task
+
+from .permissions import IsBoardOwner, IsCommentOwner, IsTaskOwner
+from .serializers import BoardSerializer, CommentSerializer, TaskSerializer
 
 
 class BoardViewSet(viewsets.ModelViewSet):
@@ -43,9 +45,13 @@ class CommentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         task_id = self.kwargs.get("task_id")
-        return Comment.objects.filter(task_id=task_id, task__board__owner=self.request.user)
+        return Comment.objects.filter(
+            task_id=task_id, task__board__owner=self.request.user
+        )
 
     def perform_create(self, serializer):
         task_id = self.kwargs.get("task_id")
-        task = Task.objects.get(id=task_id)
+        task = Task.objects.get(
+            id=task_id, board__owner=self.request.user
+        )
         serializer.save(author=self.request.user, task=task)

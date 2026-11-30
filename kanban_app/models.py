@@ -10,6 +10,11 @@ class Board(models.Model):
         related_name="boards"
     )
 
+    class Meta:
+        verbose_name = "Board"
+        verbose_name_plural = "Boards"
+        ordering = ["id"]
+
     def __str__(self):
         return self.title
 
@@ -19,9 +24,7 @@ class Task(models.Model):
     description = models.TextField(blank=True)
     status = models.CharField(max_length=50, default="to_do")
     board = models.ForeignKey(
-        Board,
-        on_delete=models.CASCADE,
-        related_name="tasks"
+        Board, on_delete=models.CASCADE, related_name="tasks"
     )
     assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -31,6 +34,11 @@ class Task(models.Model):
         related_name="tasks"
     )
 
+    class Meta:
+        verbose_name = "Task"
+        verbose_name_plural = "Tasks"
+        ordering = ["id"]
+
     def __str__(self):
         return self.title
 
@@ -38,15 +46,18 @@ class Task(models.Model):
 class Comment(models.Model):
     content = models.TextField()
     task = models.ForeignKey(
-        Task,
-        on_delete=models.CASCADE,
-        related_name="comments"
+        Task, on_delete=models.CASCADE, related_name="comments"
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="comments"
     )
+
+    class Meta:
+        verbose_name = "Comment"
+        verbose_name_plural = "Comments"
+        ordering = ["id"]
 
     def __str__(self):
         return f"Comment by {self.author.email} on {self.task.title}"
