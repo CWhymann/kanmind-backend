@@ -10,6 +10,7 @@ from .serializers import RegisterSerializer
 
 
 def get_auth_response(user):
+    """Generate the standard authentication response including token and user details."""
     token, _ = Token.objects.get_or_create(user=user)
     return {
         "token": token.key,
@@ -20,9 +21,11 @@ def get_auth_response(user):
 
 
 class RegisterView(APIView):
+    """View for registering a new user."""
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Create a new user and return an authentication token."""
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
@@ -33,9 +36,11 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
+    """View for authenticating a user and returning a token."""
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Authenticate the user using email and password."""
         email = request.data.get("email")
         password = request.data.get("password")
         
@@ -52,9 +57,11 @@ class LoginView(APIView):
 
 
 class EmailCheckView(APIView):
+    """View to check if an email address exists in the system."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        """Retrieve user details based on the provided email query parameter."""
         email = request.query_params.get("email")
         if not email:
             return Response(
