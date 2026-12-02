@@ -6,11 +6,15 @@ from rest_framework.response import Response
 from kanban_app.models import Board, Comment, Task
 
 from .permissions import IsBoardOwner, IsCommentOwner, IsTaskOwner
-from .serializers import BoardSerializer, CommentSerializer, TaskSerializer
+from .serializers import (
+    BoardSerializer,
+    BoardDetailSerializer,
+    CommentSerializer,
+    TaskSerializer,
+)
 
 
 class BoardViewSet(viewsets.ModelViewSet):
-    serializer_class = BoardSerializer
     permission_classes = [permissions.IsAuthenticated, IsBoardOwner]
 
     def get_queryset(self):
@@ -18,6 +22,11 @@ class BoardViewSet(viewsets.ModelViewSet):
         return Board.objects.filter(
             Q(owner=user) | Q(members=user)
         ).distinct()
+
+    def get_serializer_class(self):
+        if self.action == 'retrieve':
+            return BoardDetailSerializer
+        return BoardSerializer
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -38,7 +47,7 @@ class TaskViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="reviewing")
     def reviewing(self, request):
-        tasks = self.get_queryset().filter(status="reviewing")
+        tasks = self.get_queryset().filter(reviewer=request.user)
         serializer = self.get_serializer(tasks, many=True)
         return Response(serializer.data)
 

@@ -5,6 +5,12 @@ from kanban_app.models import Board, Comment, Task
 User = get_user_model()
 
 
+class UserShortSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "email", "fullname"]
+
+
 class BoardSerializer(serializers.ModelSerializer):
     owner_id = serializers.ReadOnlyField(source='owner.id')
     member_count = serializers.SerializerMethodField()
@@ -12,22 +18,22 @@ class BoardSerializer(serializers.ModelSerializer):
     tasks_to_do_count = serializers.SerializerMethodField()
     tasks_high_prio_count = serializers.SerializerMethodField()
     members = serializers.PrimaryKeyRelatedField(
-        many=True, 
-        queryset=User.objects.all(), 
-        write_only=True, 
+        many=True,
+        queryset=User.objects.all(),
+        write_only=True,
         required=False
     )
 
     class Meta:
         model = Board
         fields = [
-            "id", 
-            "title", 
-            "member_count", 
-            "ticket_count", 
-            "tasks_to_do_count", 
-            "tasks_high_prio_count", 
-            "owner_id", 
+            "id",
+            "title",
+            "member_count",
+            "ticket_count",
+            "tasks_to_do_count",
+            "tasks_high_prio_count",
+            "owner_id",
             "members"
         ]
 
@@ -44,14 +50,85 @@ class BoardSerializer(serializers.ModelSerializer):
         return obj.tasks.filter(priority='high').count()
 
 
-class TaskSerializer(serializers.ModelSerializer):
+class TaskDetailSerializer(serializers.ModelSerializer):
+    assignee = UserShortSerializer(source='assigned_to', read_only=True)
+    reviewer = UserShortSerializer(read_only=True)
+    comments_count = serializers.SerializerMethodField()
+
     class Meta:
         model = Task
-        fields = ["id", "title", "description", "status", "board", "assigned_to"]
+        fields = [
+            "id",
+            "title",
+            "description",
+            "status",
+            "priority",
+            "assignee",
+            "reviewer",
+            "due_date",
+            "comments_count"
+        ]
+
+    def get_comments_count(self, obj):
+        return obj.comments.count()
+
+
+class BoardDetailSerializer(serializers.ModelSerializer):
+    owner_id = serializers.ReadOnlyField(source='owner.id')
+    members = UserShortSerializer(many=True, read_only=True)
+    tasks = TaskDetailSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Board
+        fields = ["id", "title", "owner_id", "members", "tasks"]
+
+
+class TaskSerializer(serializers.ModelSerializer):
+    assignee = UserShortSerializer(source='assigned_to', read_only=True)
+    reviewer = UserShortSerializer(read_only=True)
+    assignee_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True,
+        required=False,
+        allow_null=True,
+        source="assigned_to"
+    )
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True,
+        required=False,
+        allow_null=True,
+        source="reviewer"
+    )
+    comments_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Task
+        fields = [
+            "id",
+            "board",
+            "title",
+            "description",
+            "status",
+            "priority",
+            "assignee",
+            "reviewer",
+            "assignee_id",
+            "reviewer_id",
+            "due_date",
+            "comments_count"
+        ]
+
+    def get_comments_count(self, obj):
+        return obj.comments.count()
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.SerializerMethodField()
+
     class Meta:
         model = Comment
-        fields = ["id", "content", "task", "author"]
-        read_only_fields = ["author", "task"]
+        fields = ["id", "created_at", "author", "content"]
+
+    def get_author(self, obj):
+        return obj.author.fullname
