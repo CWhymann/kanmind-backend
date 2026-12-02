@@ -72,7 +72,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if board.owner != user and user not in board.members.all():
             raise PermissionDenied("You are not a member of this board.")
-        serializer.save()
+        serializer.save(board=board)
 
     @action(detail=False, methods=["get"], url_path="assigned-to-me")
     def assigned_to_me(self, request):
