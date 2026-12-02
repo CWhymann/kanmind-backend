@@ -19,15 +19,19 @@ from .serializers import (
 
 
 class BoardViewSet(viewsets.ModelViewSet):
+    """ViewSet for managing boards."""
+
     permission_classes = [permissions.IsAuthenticated, IsBoardOwner]
 
     def get_queryset(self):
+        """Return boards where the user is owner or member."""
         user = self.request.user
         return Board.objects.filter(
             Q(owner=user) | Q(members=user)
         ).distinct()
 
     def get_serializer_class(self):
+        """Return the appropriate serializer based on the action."""
         if self.action == 'retrieve':
             return BoardDetailSerializer
         if self.action in ['update', 'partial_update']:
@@ -35,41 +39,51 @@ class BoardViewSet(viewsets.ModelViewSet):
         return BoardSerializer
 
     def perform_create(self, serializer):
+        """Set the owner to the current user upon creation."""
         serializer.save(owner=self.request.user)
 
 
 class TaskViewSet(viewsets.ModelViewSet):
+    """ViewSet for managing tasks."""
+
     permission_classes = [permissions.IsAuthenticated, IsTaskOwner]
 
     def get_queryset(self):
+        """Return tasks for boards the user owns or is a member of."""
         user = self.request.user
         return Task.objects.filter(
             Q(board__owner=user) | Q(board__members=user)
         ).distinct()
 
     def get_serializer_class(self):
+        """Return the appropriate serializer based on the action."""
         if self.action in ['update', 'partial_update']:
             return TaskUpdateSerializer
         return TaskSerializer
 
     @action(detail=False, methods=["get"], url_path="assigned-to-me")
     def assigned_to_me(self, request):
+        """Return tasks assigned to the authenticated user."""
         tasks = Task.objects.filter(assigned_to=request.user)
         serializer = self.get_serializer(tasks, many=True)
         return Response(serializer.data)
 
     @action(detail=False, methods=["get"], url_path="reviewing")
     def reviewing(self, request):
+        """Return tasks where the authenticated user is the reviewer."""
         tasks = Task.objects.filter(reviewer=request.user)
         serializer = self.get_serializer(tasks, many=True)
         return Response(serializer.data)
 
 
 class CommentViewSet(viewsets.ModelViewSet):
+    """ViewSet for managing comments."""
+
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticated, IsCommentOwner]
 
     def get_queryset(self):
+        """Return comments for a specific task if the user has access."""
         task_id = self.kwargs.get("task_id")
         user = self.request.user
         return Comment.objects.filter(
@@ -77,6 +91,7 @@ class CommentViewSet(viewsets.ModelViewSet):
         ).distinct()
 
     def perform_create(self, serializer):
+        """Set the author and task upon creation, enforcing board membership."""
         task_id = self.kwargs.get("task_id")
         task = get_object_or_404(Task, id=task_id)
         user = self.request.user

@@ -6,12 +6,14 @@ User = get_user_model()
 
 
 class UserShortSerializer(serializers.ModelSerializer):
+    """Serializer for basic user information."""
     class Meta:
         model = User
         fields = ["id", "email", "fullname"]
 
 
 class BoardSerializer(serializers.ModelSerializer):
+    """Serializer for listing and creating boards."""
     owner_id = serializers.ReadOnlyField(source='owner.id')
     member_count = serializers.SerializerMethodField()
     ticket_count = serializers.SerializerMethodField()
@@ -51,6 +53,7 @@ class BoardSerializer(serializers.ModelSerializer):
 
 
 class TaskDetailSerializer(serializers.ModelSerializer):
+    """Serializer for detailed task information within a board."""
     assignee = UserShortSerializer(source='assigned_to', read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
@@ -74,6 +77,7 @@ class TaskDetailSerializer(serializers.ModelSerializer):
 
 
 class BoardDetailSerializer(serializers.ModelSerializer):
+    """Serializer for retrieving a single board with its members and tasks."""
     owner_id = serializers.ReadOnlyField(source='owner.id')
     members = UserShortSerializer(many=True, read_only=True)
     tasks = TaskDetailSerializer(many=True, read_only=True)
@@ -84,6 +88,7 @@ class BoardDetailSerializer(serializers.ModelSerializer):
 
 
 class BoardUpdateSerializer(serializers.ModelSerializer):
+    """Serializer for updating board details and members."""
     owner_data = UserShortSerializer(source='owner', read_only=True)
     members_data = UserShortSerializer(source='members', many=True, read_only=True)
     members = serializers.PrimaryKeyRelatedField(
@@ -106,6 +111,7 @@ class BoardUpdateSerializer(serializers.ModelSerializer):
 
 
 class TaskSerializer(serializers.ModelSerializer):
+    """Serializer for creating and listing tasks."""
     assignee = UserShortSerializer(source='assigned_to', read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     assignee_id = serializers.PrimaryKeyRelatedField(
@@ -161,6 +167,7 @@ class TaskSerializer(serializers.ModelSerializer):
 
 
 class TaskUpdateSerializer(serializers.ModelSerializer):
+    """Serializer for updating a task without allowing board changes."""
     assignee = UserShortSerializer(source='assigned_to', read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     assignee_id = serializers.PrimaryKeyRelatedField(
@@ -195,6 +202,7 @@ class TaskUpdateSerializer(serializers.ModelSerializer):
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    """Serializer for task comments."""
     author = serializers.SerializerMethodField()
 
     class Meta:
