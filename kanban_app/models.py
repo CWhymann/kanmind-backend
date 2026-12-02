@@ -25,6 +25,13 @@ class Board(models.Model):
 
 
 class Task(models.Model):
+    STATUS_CHOICES = [
+        ("to-do", "To Do"),
+        ("in-progress", "In Progress"),
+        ("review", "Review"),
+        ("done", "Done"),
+    ]
+
     PRIORITY_CHOICES = [
         ("low", "Low"),
         ("medium", "Medium"),
@@ -33,7 +40,9 @@ class Task(models.Model):
 
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    status = models.CharField(max_length=50, default="to_do")
+    status = models.CharField(
+        max_length=50, choices=STATUS_CHOICES, default="to-do"
+    )
     priority = models.CharField(
         max_length=10, choices=PRIORITY_CHOICES, default="medium"
     )
@@ -41,12 +50,19 @@ class Task(models.Model):
     board = models.ForeignKey(
         Board, on_delete=models.CASCADE, related_name="tasks"
     )
-    assigned_to = models.ForeignKey(
+    assignee = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="tasks"
+        related_name="assigned_tasks"
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewing_tasks"
     )
 
     class Meta:
@@ -60,6 +76,7 @@ class Task(models.Model):
 
 class Comment(models.Model):
     content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
     task = models.ForeignKey(
         Task, on_delete=models.CASCADE, related_name="comments"
     )
