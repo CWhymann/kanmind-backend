@@ -9,6 +9,11 @@ class Board(models.Model):
         on_delete=models.CASCADE,
         related_name="boards"
     )
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="member_boards",
+        blank=True
+    )
 
     class Meta:
         verbose_name = "Board"
@@ -20,9 +25,19 @@ class Board(models.Model):
 
 
 class Task(models.Model):
+    PRIORITY_CHOICES = [
+        ("low", "Low"),
+        ("medium", "Medium"),
+        ("high", "High"),
+    ]
+
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     status = models.CharField(max_length=50, default="to_do")
+    priority = models.CharField(
+        max_length=10, choices=PRIORITY_CHOICES, default="medium"
+    )
+    due_date = models.DateField(null=True, blank=True)
     board = models.ForeignKey(
         Board, on_delete=models.CASCADE, related_name="tasks"
     )
