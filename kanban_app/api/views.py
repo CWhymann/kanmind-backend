@@ -103,7 +103,7 @@ class CommentViewSet(viewsets.ModelViewSet):
             return Comment.objects.filter(
                 Q(task_id=task_id) & (Q(task__board__owner=user) | Q(task__board__members=user))
             ).distinct()
-        return Comment.objects.filter(task_id=task_id)
+        return Comment.objects.all()
 
     def perform_create(self, serializer):
         """Set the author and task upon creation, enforcing board membership."""
