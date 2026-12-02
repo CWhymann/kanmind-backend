@@ -50,7 +50,7 @@ class Task(models.Model):
     board = models.ForeignKey(
         Board, on_delete=models.CASCADE, related_name="tasks"
     )
-    assignee = models.ForeignKey(
+    assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
