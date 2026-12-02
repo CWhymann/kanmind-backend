@@ -96,12 +96,14 @@ class CommentViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsCommentOwner]
 
     def get_queryset(self):
-        """Return comments for a specific task if the user has access."""
+        """Return comments based on action."""
         task_id = self.kwargs.get("task_id")
-        user = self.request.user
-        return Comment.objects.filter(
-            Q(task_id=task_id) & (Q(task__board__owner=user) | Q(task__board__members=user))
-        ).distinct()
+        if self.action == 'list':
+            user = self.request.user
+            return Comment.objects.filter(
+                Q(task_id=task_id) & (Q(task__board__owner=user) | Q(task__board__members=user))
+            ).distinct()
+        return Comment.objects.filter(task_id=task_id)
 
     def perform_create(self, serializer):
         """Set the author and task upon creation, enforcing board membership."""
