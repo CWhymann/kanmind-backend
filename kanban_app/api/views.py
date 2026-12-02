@@ -24,11 +24,13 @@ class BoardViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsBoardOwner]
 
     def get_queryset(self):
-        """Return boards where the user is owner or member."""
+        """Return boards based on action."""
         user = self.request.user
-        return Board.objects.filter(
-            Q(owner=user) | Q(members=user)
-        ).distinct()
+        if self.action == 'list':
+            return Board.objects.filter(
+                Q(owner=user) | Q(members=user)
+            ).distinct()
+        return Board.objects.all()
 
     def get_serializer_class(self):
         """Return the appropriate serializer based on the action."""
