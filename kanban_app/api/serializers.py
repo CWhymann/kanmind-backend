@@ -129,6 +129,7 @@ class TaskSerializer(serializers.ModelSerializer):
         source="reviewer"
     )
     comments_count = serializers.SerializerMethodField()
+    board = serializers.IntegerField(write_only=True)
 
     class Meta:
         model = Task
