@@ -9,6 +9,7 @@ from .permissions import IsBoardOwner, IsCommentOwner, IsTaskOwner
 from .serializers import (
     BoardSerializer,
     BoardDetailSerializer,
+    BoardUpdateSerializer,
     CommentSerializer,
     TaskSerializer,
 )
@@ -26,6 +27,8 @@ class BoardViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action == 'retrieve':
             return BoardDetailSerializer
+        if self.action in ['update', 'partial_update']:
+            return BoardUpdateSerializer
         return BoardSerializer
 
     def perform_create(self, serializer):

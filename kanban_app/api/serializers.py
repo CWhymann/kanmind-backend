@@ -83,6 +83,28 @@ class BoardDetailSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "owner_id", "members", "tasks"]
 
 
+class BoardUpdateSerializer(serializers.ModelSerializer):
+    owner_data = UserShortSerializer(source='owner', read_only=True)
+    members_data = UserShortSerializer(source='members', many=True, read_only=True)
+    members = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=User.objects.all(),
+        write_only=True,
+        required=False
+    )
+
+    class Meta:
+        model = Board
+        fields = ["id", "title", "owner_data", "members_data", "members"]
+
+    def update(self, instance, validated_data):
+        members = validated_data.pop('members', None)
+        instance = super().update(instance, validated_data)
+        if members is not None:
+            instance.members.set(members)
+        return instance
+
+
 class TaskSerializer(serializers.ModelSerializer):
     assignee = UserShortSerializer(source='assigned_to', read_only=True)
     reviewer = UserShortSerializer(read_only=True)
