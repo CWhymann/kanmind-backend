@@ -69,13 +69,15 @@ class CommentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         task_id = self.kwargs.get("task_id")
+        user = self.request.user
         return Comment.objects.filter(
-            task_id=task_id, task__board__owner=self.request.user
-        )
+            Q(task_id=task_id) & (Q(task__board__owner=user) | Q(task__board__members=user))
+        ).distinct()
 
     def perform_create(self, serializer):
         task_id = self.kwargs.get("task_id")
+        user = self.request.user
         task = Task.objects.get(
-            id=task_id, board__owner=self.request.user
+            Q(id=task_id) & (Q(board__owner=user) | Q(board__members=user))
         )
         serializer.save(author=self.request.user, task=task)
