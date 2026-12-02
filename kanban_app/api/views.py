@@ -1,6 +1,8 @@
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from kanban_app.models import Board, Comment, Task
@@ -76,8 +78,8 @@ class CommentViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         task_id = self.kwargs.get("task_id")
+        task = get_object_or_404(Task, id=task_id)
         user = self.request.user
-        task = Task.objects.get(
-            Q(id=task_id) & (Q(board__owner=user) | Q(board__members=user))
-        )
+        if task.board.owner != user and user not in task.board.members.all():
+            raise PermissionDenied("You are not a member of this board.")
         serializer.save(author=self.request.user, task=task)
