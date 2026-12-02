@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -13,7 +14,10 @@ class BoardViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsBoardOwner]
 
     def get_queryset(self):
-        return Board.objects.filter(owner=self.request.user)
+        user = self.request.user
+        return Board.objects.filter(
+            Q(owner=user) | Q(members=user)
+        ).distinct()
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
