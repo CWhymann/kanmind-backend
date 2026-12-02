@@ -10,7 +10,6 @@ REST API for Kanban-style task management. Board, task, and comment operations w
 
 **Prerequisites:** Python 3.10+, Git
 
-```bash
 git clone https://github.com/CWhymann/kanmind-backend.git && cd kanmind-backend
 python -m venv .venv
 # On Windows:
@@ -18,9 +17,10 @@ python -m venv .venv
 # On macOS/Linux:
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 python manage.py migrate
+python manage.py createsuperuser
 python manage.py runserver
-```
 
 Server live at `http://127.0.0.1:8000/api/`
 
@@ -32,13 +32,7 @@ It is highly recommended to use a virtual environment. However, if you must run 
 
 ## Usage
 
-### Configuration
 
-All settings via environment variables (create a `.env` file in the root):
-
-| Variable | Required | Purpose |
-|----------|----------|---------|
-| `SECRET_KEY` | Yes | Django cryptographic signing |
 
 ### Authentication
 
