@@ -18,7 +18,9 @@ python -m venv .venv
 # On macOS/Linux:
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 python manage.py migrate
+python manage.py creatsuperuser
 python manage.py runserver
 ```
 
@@ -32,13 +34,6 @@ It is highly recommended to use a virtual environment. However, if you must run 
 
 ## Usage
 
-### Configuration
-
-All settings via environment variables (create a `.env` file in the root):
-
-| Variable | Required | Purpose |
-|----------|----------|---------|
-| `SECRET_KEY` | Yes | Django cryptographic signing |
 
 ### Authentication
 
