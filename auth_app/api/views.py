@@ -39,9 +39,11 @@ class LoginView(APIView):
     def post(self, request):
         email = request.data.get("email")
         password = request.data.get("password")
-        user = authenticate(email=email, password=password)
+        
+        # Wir holen den User direkt über die E-Mail und prüfen das Passwort manuell.
+        user = User.objects.filter(email=email).first()
 
-        if user is not None:
+        if user is not None and user.check_password(password):
             return Response(
                 get_auth_response(user), status=status.HTTP_200_OK
             )
