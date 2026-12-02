@@ -160,6 +160,40 @@ class TaskSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class TaskUpdateSerializer(serializers.ModelSerializer):
+    assignee = UserShortSerializer(source='assigned_to', read_only=True)
+    reviewer = UserShortSerializer(read_only=True)
+    assignee_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True,
+        required=False,
+        allow_null=True,
+        source="assigned_to"
+    )
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True,
+        required=False,
+        allow_null=True,
+        source="reviewer"
+    )
+
+    class Meta:
+        model = Task
+        fields = [
+            "id",
+            "title",
+            "description",
+            "status",
+            "priority",
+            "assignee",
+            "reviewer",
+            "assignee_id",
+            "reviewer_id",
+            "due_date"
+        ]
+
+
 class CommentSerializer(serializers.ModelSerializer):
     author = serializers.SerializerMethodField()
 

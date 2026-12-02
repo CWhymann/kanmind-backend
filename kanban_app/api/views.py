@@ -12,6 +12,7 @@ from .serializers import (
     BoardUpdateSerializer,
     CommentSerializer,
     TaskSerializer,
+    TaskUpdateSerializer,
 )
 
 
@@ -36,7 +37,6 @@ class BoardViewSet(viewsets.ModelViewSet):
 
 
 class TaskViewSet(viewsets.ModelViewSet):
-    serializer_class = TaskSerializer
     permission_classes = [permissions.IsAuthenticated, IsTaskOwner]
 
     def get_queryset(self):
@@ -44,6 +44,11 @@ class TaskViewSet(viewsets.ModelViewSet):
         return Task.objects.filter(
             Q(board__owner=user) | Q(board__members=user)
         ).distinct()
+
+    def get_serializer_class(self):
+        if self.action in ['update', 'partial_update']:
+            return TaskUpdateSerializer
+        return TaskSerializer
 
     @action(detail=False, methods=["get"], url_path="assigned-to-me")
     def assigned_to_me(self, request):
