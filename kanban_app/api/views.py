@@ -40,17 +40,20 @@ class TaskViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsTaskOwner]
 
     def get_queryset(self):
-        return Task.objects.filter(board__owner=self.request.user)
+        user = self.request.user
+        return Task.objects.filter(
+            Q(board__owner=user) | Q(board__members=user)
+        ).distinct()
 
     @action(detail=False, methods=["get"], url_path="assigned-to-me")
     def assigned_to_me(self, request):
-        tasks = self.get_queryset().filter(assigned_to=request.user)
+        tasks = Task.objects.filter(assigned_to=request.user)
         serializer = self.get_serializer(tasks, many=True)
         return Response(serializer.data)
 
     @action(detail=False, methods=["get"], url_path="reviewing")
     def reviewing(self, request):
-        tasks = self.get_queryset().filter(reviewer=request.user)
+        tasks = Task.objects.filter(reviewer=request.user)
         serializer = self.get_serializer(tasks, many=True)
         return Response(serializer.data)
 
