@@ -51,17 +51,28 @@ class TaskViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsTaskOwner]
 
     def get_queryset(self):
-        """Return tasks for boards the user owns or is a member of."""
+        """Return tasks based on action."""
         user = self.request.user
-        return Task.objects.filter(
-            Q(board__owner=user) | Q(board__members=user)
-        ).distinct()
+        if self.action == 'list':
+            return Task.objects.filter(
+                Q(board__owner=user) | Q(board__members=user)
+            ).distinct()
+        return Task.objects.all()
 
     def get_serializer_class(self):
         """Return the appropriate serializer based on the action."""
         if self.action in ['update', 'partial_update']:
             return TaskUpdateSerializer
         return TaskSerializer
+
+    def perform_create(self, serializer):
+        """Check board permissions and existence upon creation."""
+        board_id = self.request.data.get('board')
+        board = get_object_or_404(Board, id=board_id)
+        user = self.request.user
+        if board.owner != user and user not in board.members.all():
+            raise PermissionDenied("You are not a member of this board.")
+        serializer.save()
 
     @action(detail=False, methods=["get"], url_path="assigned-to-me")
     def assigned_to_me(self, request):
