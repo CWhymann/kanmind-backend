@@ -89,7 +89,7 @@ class Comment(models.Model):
     class Meta:
         verbose_name = "Comment"
         verbose_name_plural = "Comments"
-        ordering = ["id"]
+        ordering = ["created_at"]
 
     def __str__(self):
         return f"Comment by {self.author.email} on {self.task.title}"
