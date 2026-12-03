@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from kanban_app.models import Board, Comment, Task
 
-from .permissions import IsBoardOwner, IsCommentOwner, IsTaskOwner
+from .permissions import IsBoardOwner, IsCommentOwner, IsTaskOwner, IsBoardMemberForTaskComments
 from .serializers import (
     BoardSerializer,
     BoardDetailSerializer,
@@ -93,23 +93,18 @@ class CommentViewSet(viewsets.ModelViewSet):
     """ViewSet for managing comments."""
 
     serializer_class = CommentSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCommentOwner]
+    permission_classes = [permissions.IsAuthenticated, IsCommentOwner, IsBoardMemberForTaskComments]
 
     def get_queryset(self):
         """Return comments based on action."""
         task_id = self.kwargs.get("task_id")
         if self.action == 'list':
-            user = self.request.user
-            return Comment.objects.filter(
-                Q(task_id=task_id) & (Q(task__board__owner=user) | Q(task__board__members=user))
-            ).distinct()
+            get_object_or_404(Task, id=task_id)
+            return Comment.objects.filter(task_id=task_id)
         return Comment.objects.all()
 
     def perform_create(self, serializer):
-        """Set the author and task upon creation, enforcing board membership."""
+        """Set the author and task upon creation."""
         task_id = self.kwargs.get("task_id")
         task = get_object_or_404(Task, id=task_id)
-        user = self.request.user
-        if task.board.owner != user and user not in task.board.members.all():
-            raise PermissionDenied("You are not a member of this board.")
         serializer.save(author=self.request.user, task=task)
