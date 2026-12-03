@@ -109,6 +109,10 @@ class BoardUpdateSerializer(serializers.ModelSerializer):
             instance.members.set(members)
         return instance
 
+class BoardIdField(serializers.IntegerField):
+    """IntegerField that reads/writes a Board's plain id instead of the Board instance."""
+    def to_representation(self, value):
+        return value.id if hasattr(value, "id") else value
 
 class TaskSerializer(serializers.ModelSerializer):
     """Serializer for creating and listing tasks."""
@@ -129,7 +133,7 @@ class TaskSerializer(serializers.ModelSerializer):
         source="reviewer"
     )
     comments_count = serializers.SerializerMethodField()
-    board = serializers.IntegerField()
+    board = BoardIdField()
 
     class Meta:
         model = Task
