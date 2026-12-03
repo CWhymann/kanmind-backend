@@ -152,9 +152,14 @@ class TaskSerializer(serializers.ModelSerializer):
         return obj.comments.count()
 
     def validate(self, attrs):
-        board = attrs.get("board")
-        if not board:
+        board_id = attrs.get("board")
+        if not board_id:
             return attrs
+
+        try:
+            board = Board.objects.get(id=board_id)
+        except Board.DoesNotExist:
+            raise serializers.ValidationError({"board": "Board not found."})
         
         assignee = attrs.get("assigned_to")
         if assignee and assignee not in board.members.all() and assignee != board.owner:
@@ -165,7 +170,6 @@ class TaskSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"reviewer_id": "Reviewer must be a member of the board."})
         
         return attrs
-
 
 class TaskUpdateSerializer(serializers.ModelSerializer):
     """Serializer for updating a task without allowing board changes."""
