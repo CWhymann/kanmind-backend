@@ -160,11 +160,10 @@ class TaskSerializer(serializers.ModelSerializer):
         if not board_id:
             return attrs
 
-        try:
-            board = Board.objects.get(id=board_id)
-        except Board.DoesNotExist:
-            raise serializers.ValidationError({"board": "Board not found."})
-        
+        board = Board.objects.filter(id=board_id).first()
+        if not board:
+            return attrs
+
         assignee = attrs.get("assigned_to")
         if assignee and assignee not in board.members.all() and assignee != board.owner:
             raise serializers.ValidationError({"assignee_id": "Assignee must be a member of the board."})
